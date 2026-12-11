@@ -2,7 +2,6 @@ import { CENTER_X } from '../config';
 import { GameManager } from '../GameManager';
 import { Enemy } from './Enemy';
 
-// Barrels drift across the sea and react to the beam, just like enemies do.
 export class OilBarrel extends Enemy {
   damage = 0;
   scoreValue = 0;
@@ -23,9 +22,9 @@ export class OilBarrel extends Enemy {
     this.y += this.vy * dt;
   }
 
-  // the beam "kills" a barrel by pulling it in
   protected override onDeath(): void {
-    GameManager.instance.player.oil += 25;
+    const player = GameManager.instance.player;
+    player.oil = Math.min(player.maxOil, player.oil + 25);
     GameManager.instance.game.spawnParticles(this.x, this.y, '#ffcf6b', 14);
     GameManager.instance.game.playSound('barrel');
   }

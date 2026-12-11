@@ -36,7 +36,7 @@ interface FlashRing {
 export class Game {
   private readonly ctx: CanvasRenderingContext2D;
 
-  state = 0; // 0 = menu, 1 = playing, 2 = paused, 3 = between waves, 4 = game over
+  state = 0;
   private stateBeforePause = 1;
 
   entities: Enemy[] = [];
@@ -100,8 +100,6 @@ export class Game {
     this.render();
     requestAnimationFrame(this.loop);
   };
-
-  // ---------------------------------------------------------------- input
 
   private bindInput(): void {
     window.addEventListener('keydown', (event) => this.onKeyDown(event));
@@ -168,8 +166,6 @@ export class Game {
     }
   }
 
-  // ---------------------------------------------------------------- game flow
-
   private newGame(): void {
     GameManager.instance.reset();
     this.entities = [];
@@ -222,8 +218,6 @@ export class Game {
     this.playSound('gameover');
   }
 
-  // ---------------------------------------------------------------- update
-
   update(dt: number): void {
     if (this.state === 2) return;
     this.time += dt;
@@ -233,7 +227,6 @@ export class Game {
     const gm = GameManager.instance;
     const player = gm.player;
 
-    // lighthouse
     player.focusing = this.mouseDown && player.oil > 0;
     const targetAngle = Utils.angleTo(player.x, player.y, this.mouseX, this.mouseY);
     this.playerService.rotateBeam(player, targetAngle, dt);
@@ -248,7 +241,6 @@ export class Game {
       }
     }
 
-    // spawning
     if (this.state === 1 && this.spawnQueue.length > 0) {
       this.spawnTimer -= dt;
       if (this.spawnTimer <= 0) {
@@ -262,7 +254,6 @@ export class Game {
       this.barrelTimer = Utils.randomRange(11, 16);
     }
 
-    // enemies vs the beam and the island
     const beamLength = this.playerService.getBeamLength(player);
     const beamHalfAngle = this.playerService.getBeamHalfAngle(player);
     const beamPower = this.playerService.getBeamPower(player);
@@ -289,7 +280,6 @@ export class Game {
     }
     this.entities = this.entities.filter((e) => !e.dead);
 
-    // waves
     if (this.state === 1 && this.spawnQueue.length === 0) {
       const enemiesLeft = this.entities.filter((e) => !(e instanceof OilBarrel)).length;
       if (enemiesLeft === 0) {
@@ -344,8 +334,6 @@ export class Game {
     return [-margin, p];
   }
 
-  // ---------------------------------------------------------------- effects
-
   private updateEffects(dt: number): void {
     for (const p of this.particles) p.update(dt);
     this.particles = this.particles.filter((p) => !p.dead);
@@ -390,8 +378,6 @@ export class Game {
     this.playSound('hurt');
     Utils.vibrate(50);
   }
-
-  // ---------------------------------------------------------------- sound
 
   private unlockAudio(): void {
     if (!this.audio) {
@@ -450,22 +436,18 @@ export class Game {
     osc.stop(start + duration + 0.05);
   }
 
-  // ---------------------------------------------------------------- settings
-
   private loadSettings(): void {
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (raw) this.muted = Boolean(JSON.parse(raw).muted);
     } catch {
-      // broken settings: keep the defaults
+
     }
   }
 
   private saveSettings(): void {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ muted: this.muted }));
   }
-
-  // ---------------------------------------------------------------- render
 
   render(): void {
     const ctx = this.ctx;
@@ -574,7 +556,6 @@ export class Game {
       ctx.fill();
     }
 
-    // the tower, seen from above
     ctx.fillStyle = '#e8e2d6';
     ctx.beginPath();
     ctx.arc(CENTER_X, CENTER_Y, 19, 0, Math.PI * 2);
@@ -633,7 +614,7 @@ export class Game {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
     ctx.fillRect(x, y, width, height);
     ctx.fillStyle = color;
-    ctx.fillRect(x, y, width * Math.max(0, fraction), height);
+    ctx.fillRect(x, y, width * Utils.clamp(fraction, 0, 1), height);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
