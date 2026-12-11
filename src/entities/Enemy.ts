@@ -1,12 +1,11 @@
-import type { FlashEvent } from '../EventBus';
-import { GameManager } from '../GameManager';
+import type { Player } from '../Player';
 import { hexToRgba } from '../utils/format';
 import { distance } from '../utils/math';
 
 export abstract class Enemy {
-  damage = 10;
-  scoreValue = 10;
-  color = '#ffffff';
+  abstract readonly damage: number;
+  abstract readonly scoreValue: number;
+  abstract readonly color: string;
   readonly collidesWithIsland: boolean = true;
 
   hp: number;
@@ -29,16 +28,15 @@ export abstract class Enemy {
     this.maxHp = hp;
   }
 
-  update(dt: number): void {
+  update(dt: number, player: Player): void {
     if (this.stunTimer > 0) {
       this.stunTimer -= dt;
       return;
     }
-    this.move(dt);
+    this.move(dt, player);
   }
 
-  protected move(dt: number): void {
-    const player = GameManager.instance.player;
+  protected move(dt: number, player: Player): void {
     const angle = Math.atan2(player.y - this.y, player.x - this.x);
     this.vx = Math.cos(angle) * this.speed;
     this.vy = Math.sin(angle) * this.speed;
@@ -46,28 +44,25 @@ export abstract class Enemy {
     this.y += this.vy * dt;
   }
 
-  takeDamage(amount: number): void {
-    if (this.dead) return;
+  takeDamage(amount: number): boolean {
+    if (this.dead) return false;
     this.hp -= amount;
     if (this.hp <= 0) {
       this.hp = 0;
       this.dead = true;
-      this.onDeath();
+      return true;
     }
+    return false;
   }
 
-  applyFlash(event: FlashEvent): void {
-    if (this.dead) return;
-    if (distance(this.x, this.y, event.x, event.y) > event.radius + this.radius) return;
+  applyFlash(flashX: number, flashY: number, flashRadius: number): { hit: boolean; killed: boolean } {
+    if (this.dead) return { hit: false, killed: false };
+    if (distance(this.x, this.y, flashX, flashY) > flashRadius + this.radius) {
+      return { hit: false, killed: false };
+    }
     this.stunTimer = 1.2;
-    GameManager.instance.game.spawnParticles(this.x, this.y, '#ffffff', 3);
-    this.takeDamage(1.5);
-  }
-
-  protected onDeath(): void {
-    GameManager.instance.addScore(this.scoreValue);
-    GameManager.instance.game.spawnParticles(this.x, this.y, this.color, 16);
-    GameManager.instance.game.playSound('kill');
+    const killed = this.takeDamage(1.5);
+    return { hit: true, killed };
   }
 
   abstract draw(ctx: CanvasRenderingContext2D): void;

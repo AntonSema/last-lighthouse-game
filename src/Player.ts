@@ -1,6 +1,6 @@
-import { CENTER_X, CENTER_Y } from '../config';
-import { GameManager } from '../GameManager';
-import { angleDiff, clamp } from '../utils/math';
+import { CENTER_X, CENTER_Y } from './config';
+import type { EventBus } from './EventBus';
+import { angleDiff, angleTo, clamp, distance } from './utils/math';
 
 export const FLASH_COST = 20;
 export const FLASH_COOLDOWN = 5;
@@ -17,6 +17,8 @@ export class Player {
   private _beamAngle = -Math.PI / 2;
   private _focusing = false;
   private _flashCooldown = 0;
+
+  constructor(private readonly events: EventBus) {}
 
   get hp(): number {
     return this._hp;
@@ -85,6 +87,21 @@ export class Player {
     return this._focusing ? 2.2 : 1;
   }
 
+  isPointInBeam(x: number, y: number, radius: number): boolean {
+    const dist = distance(this.x, this.y, x, y);
+    if (dist - radius >= this.getBeamLength()) return false;
+    const angle = angleTo(this.x, this.y, x, y);
+    const spread = this.getBeamHalfAngle() + Math.atan2(radius, Math.max(dist, 1));
+    return Math.abs(angleDiff(angle, this._beamAngle)) < spread;
+  }
+
+  getLampIntensity(isGameOver: boolean, time: number): number {
+    if (isGameOver) return 0.15;
+    if (this._oil <= 0) return 0.4;
+    if (this._oil < 15) return 0.75 + 0.25 * Math.sin(time * 25);
+    return this._focusing ? 1.15 : 1;
+  }
+
   canFlash(): boolean {
     return this._flashCooldown <= 0 && this._oil >= FLASH_COST;
   }
@@ -93,14 +110,14 @@ export class Player {
     if (!this.canFlash()) return false;
     this._oil -= FLASH_COST;
     this._flashCooldown = FLASH_COOLDOWN;
-    GameManager.instance.events.emit('flash', { x: this.x, y: this.y, radius: FLASH_RADIUS });
+    this.events.emit('flash', { x: this.x, y: this.y, radius: FLASH_RADIUS });
     return true;
   }
 
   damage(amount: number): void {
     if (amount <= 0) return;
     this._hp = Math.max(0, this._hp - amount);
-    GameManager.instance.events.emit('hurt', { amount });
+    this.events.emit('hurt', { amount });
   }
 
   repair(amount: number): void {

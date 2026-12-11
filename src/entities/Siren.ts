@@ -1,11 +1,11 @@
-import { GameManager } from '../GameManager';
+import type { Player } from '../Player';
 import { hexToRgba } from '../utils/format';
 import { Enemy } from './Enemy';
 
 export class Siren extends Enemy {
-  damage = 0;
-  scoreValue = 50;
-  color = '#d59bff';
+  readonly damage = 0;
+  readonly scoreValue = 50;
+  readonly color = '#d59bff';
   override readonly collidesWithIsland = false;
   private song = 0;
 
@@ -13,12 +13,12 @@ export class Siren extends Enemy {
     super(x, y, 16, 0, 2.5);
   }
 
-  protected override move(_dt: number): void {}
+  protected override move(_dt: number, _player: Player): void {}
 
-  override update(dt: number): void {
-    super.update(dt);
+  override update(dt: number, player: Player): void {
+    super.update(dt, player);
     this.song += dt;
-    GameManager.instance.player.consumeOil(3 * dt);
+    player.consumeOil(3 * dt);
   }
 
   draw(ctx: CanvasRenderingContext2D): void {

@@ -1,18 +1,17 @@
-import { GameManager } from '../GameManager';
+import type { Player } from '../Player';
 import { Enemy } from './Enemy';
 
 export class Runner extends Enemy {
-  damage = 6;
-  scoreValue = 15;
-  color = '#b7ff7f';
+  readonly damage = 6;
+  readonly scoreValue = 15;
+  readonly color = '#b7ff7f';
   private phase = Math.random() * Math.PI * 2;
 
   constructor(x: number, y: number) {
     super(x, y, 10, 82, 0.55);
   }
 
-  protected override move(dt: number): void {
-    const player = GameManager.instance.player;
+  protected override move(dt: number, player: Player): void {
     const angle = Math.atan2(player.y - this.y, player.x - this.x);
     this.phase += dt * 5;
     const swerve = Math.sin(this.phase) * 0.9;
