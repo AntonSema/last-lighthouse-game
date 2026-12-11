@@ -11,7 +11,7 @@ export class Runner extends Enemy {
     super(x, y, 10, 82, 0.55);
   }
 
-  override move(dt: number): void {
+  protected override move(dt: number): void {
     const player = GameManager.instance.player;
     const angle = Math.atan2(player.y - this.y, player.x - this.x);
     this.phase += dt * 5;

@@ -6,13 +6,14 @@ export class Siren extends Enemy {
   damage = 0;
   scoreValue = 50;
   color = '#d59bff';
+  override readonly collidesWithIsland = false;
   private song = 0;
 
   constructor(x: number, y: number) {
     super(x, y, 16, 0, 2.5);
   }
 
-  override move(_dt: number): void {}
+  protected override move(_dt: number): void {}
 
   override update(dt: number): void {
     super.update(dt);

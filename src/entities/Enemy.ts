@@ -2,16 +2,31 @@ import type { FlashEvent } from '../EventBus';
 import { GameManager } from '../GameManager';
 import { hexToRgba } from '../utils/format';
 import { distance } from '../utils/math';
-import { LivingEntity } from './LivingEntity';
 
-export abstract class Enemy extends LivingEntity {
+export abstract class Enemy {
   damage = 10;
   scoreValue = 10;
   color = '#ffffff';
+  readonly collidesWithIsland: boolean = true;
+
+  hp: number;
+  readonly maxHp: number;
+  dead = false;
+  lit = false;
   stunTimer = 0;
 
-  constructor(x: number, y: number, radius: number, speed: number, hp: number) {
-    super(x, y, radius, speed, hp);
+  protected vx = 0;
+  protected vy = 0;
+
+  constructor(
+    public x: number,
+    public y: number,
+    public readonly radius: number,
+    protected readonly speed: number,
+    hp: number,
+  ) {
+    this.hp = hp;
+    this.maxHp = hp;
   }
 
   update(dt: number): void {
@@ -19,13 +34,26 @@ export abstract class Enemy extends LivingEntity {
       this.stunTimer -= dt;
       return;
     }
-    super.update(dt);
+    this.move(dt);
   }
 
-  move(dt: number): void {
+  protected move(dt: number): void {
     const player = GameManager.instance.player;
-    this.steerTowards(player.x, player.y);
-    super.move(dt);
+    const angle = Math.atan2(player.y - this.y, player.x - this.x);
+    this.vx = Math.cos(angle) * this.speed;
+    this.vy = Math.sin(angle) * this.speed;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+  }
+
+  takeDamage(amount: number): void {
+    if (this.dead) return;
+    this.hp -= amount;
+    if (this.hp <= 0) {
+      this.hp = 0;
+      this.dead = true;
+      this.onDeath();
+    }
   }
 
   applyFlash(event: FlashEvent): void {
@@ -41,6 +69,8 @@ export abstract class Enemy extends LivingEntity {
     GameManager.instance.game.spawnParticles(this.x, this.y, this.color, 16);
     GameManager.instance.game.playSound('kill');
   }
+
+  abstract draw(ctx: CanvasRenderingContext2D): void;
 
   protected drawGhost(ctx: CanvasRenderingContext2D, tailDivisor = 160, eyeScale = 0.18): void {
     const r = this.radius;

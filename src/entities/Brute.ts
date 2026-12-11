@@ -9,7 +9,7 @@ export class Brute extends Enemy {
     super(x, y, 22, 24, 4);
   }
 
-  override move(dt: number): void {
+  protected override move(dt: number): void {
     super.move(this.lit ? dt * 0.5 : dt);
   }
 
