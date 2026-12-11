@@ -380,6 +380,9 @@ export class Game {
     this.flashRings.push({ x: event.x, y: event.y, radius: event.radius, age: 0 });
     this.screenFlash = 0.5;
     this.playSound('flash');
+    for (const e of this.entities) {
+      e.applyFlash(event);
+    }
   }
 
   private onHurt(amount: number): void {
