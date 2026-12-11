@@ -7,9 +7,7 @@ import { OilBarrel } from './entities/OilBarrel';
 import { Particle } from './entities/Particle';
 import { Siren } from './entities/Siren';
 import { createEnemy } from './entities/createEnemy';
-import type { HighScoreModel } from './highscore/HighScoreModel';
-import { HighScoreServiceImpl } from './highscore/HighScoreServiceImpl';
-import type { IHighScoreService } from './highscore/IHighScoreService';
+import { HighScoreStore, type HighScore } from './HighScoreStore';
 import { FLASH_COOLDOWN, FLASH_COST, type Player } from './model/Player';
 import type { EnemyType } from './types';
 
@@ -40,8 +38,8 @@ export class Game {
   entities: Enemy[] = [];
   particles: Particle[] = [];
 
-  private readonly highScores: IHighScoreService = new HighScoreServiceImpl();
-  private best: HighScoreModel | null = null;
+  private readonly highScores = new HighScoreStore();
+  private best: HighScore | null = null;
   private newRecord = false;
 
   private spawnQueue: EnemyType[] = [];
