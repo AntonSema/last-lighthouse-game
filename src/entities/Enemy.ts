@@ -1,6 +1,7 @@
 import type { FlashEvent } from '../EventBus';
 import { GameManager } from '../GameManager';
-import { Utils } from '../Utils';
+import { hexToRgba } from '../utils/format';
+import { distance } from '../utils/math';
 import { LivingEntity } from './LivingEntity';
 
 export abstract class Enemy extends LivingEntity {
@@ -29,7 +30,7 @@ export abstract class Enemy extends LivingEntity {
 
   applyFlash(event: FlashEvent): void {
     if (this.dead) return;
-    if (Utils.distance(this.x, this.y, event.x, event.y) > event.radius + this.radius) return;
+    if (distance(this.x, this.y, event.x, event.y) > event.radius + this.radius) return;
     this.stunTimer = 1.2;
     GameManager.instance.game.spawnParticles(this.x, this.y, '#ffffff', 3);
     this.takeDamage(1.5);
@@ -47,15 +48,15 @@ export abstract class Enemy extends LivingEntity {
     const time = performance.now() / tailDivisor;
 
     const glow = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r * 2.4);
-    glow.addColorStop(0, Utils.hexToRgba(this.color, 0.35 * alpha));
-    glow.addColorStop(1, Utils.hexToRgba(this.color, 0));
+    glow.addColorStop(0, hexToRgba(this.color, 0.35 * alpha));
+    glow.addColorStop(1, hexToRgba(this.color, 0));
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(this.x, this.y, r * 2.4, 0, Math.PI * 2);
     ctx.fill();
 
     const flicker = this.lit && Math.sin(time * 6) > 0;
-    ctx.fillStyle = flicker ? '#ffffff' : Utils.hexToRgba(this.color, alpha);
+    ctx.fillStyle = flicker ? '#ffffff' : hexToRgba(this.color, alpha);
     ctx.beginPath();
     ctx.arc(this.x, this.y, r, Math.PI, 0);
     for (let i = 0; i <= 4; i++) {

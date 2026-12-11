@@ -1,4 +1,5 @@
-import { Utils } from './Utils';
+import { formatDate } from './utils/format';
+import { loadJson, saveJson } from './utils/storage';
 
 const STORAGE_KEY = 'last-lighthouse.highscore';
 
@@ -16,7 +17,7 @@ interface StoredHighScore {
 
 export class HighScoreStore {
   getBest(): HighScore | null {
-    const raw = Utils.loadJson<StoredHighScore | null>(STORAGE_KEY, null);
+    const raw = loadJson<StoredHighScore | null>(STORAGE_KEY, null);
     if (!raw) return null;
 
     const score = Number(raw.score);
@@ -24,12 +25,12 @@ export class HighScoreStore {
     if (!Number.isFinite(score) || !Number.isFinite(wave)) return null;
 
     const date = new Date(raw.savedAt);
-    const savedAtLabel = Number.isNaN(date.getTime()) ? '' : Utils.formatDate(date);
+    const savedAtLabel = Number.isNaN(date.getTime()) ? '' : formatDate(date);
     return { score, wave, savedAtLabel };
   }
 
   save(score: number, wave: number): void {
-    Utils.saveJson(STORAGE_KEY, {
+    saveJson(STORAGE_KEY, {
       score,
       wave,
       savedAt: new Date().toISOString(),
