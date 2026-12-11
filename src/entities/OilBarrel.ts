@@ -23,8 +23,7 @@ export class OilBarrel extends Enemy {
   }
 
   protected override onDeath(): void {
-    const player = GameManager.instance.player;
-    player.oil = Math.min(player.maxOil, player.oil + 25);
+    GameManager.instance.player.refillOil(25);
     GameManager.instance.game.spawnParticles(this.x, this.y, '#ffcf6b', 14);
     GameManager.instance.game.playSound('barrel');
   }

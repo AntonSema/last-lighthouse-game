@@ -12,21 +12,18 @@ export class Siren extends Enemy {
     super(x, y, 16, 0, 2.5);
   }
 
-  // Sirens don't swim: they stay where they surfaced and drain the lamp oil with their song.
   override move(_dt: number): void {}
 
   override update(dt: number): void {
     super.update(dt);
     this.song += dt;
-    const player = GameManager.instance.player;
-    player.oil = Math.max(0, player.oil - 3 * dt);
+    GameManager.instance.player.consumeOil(3 * dt);
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
     const r = this.radius;
     const alpha = 0.4 + 0.6 * (this.hp / this.maxHp);
 
-    // song rings
     for (let i = 0; i < 2; i++) {
       const pulse = ((this.song + i * 0.6) % 1.2) / 1.2;
       ctx.strokeStyle = Utils.hexToRgba(this.color, 0.45 * (1 - pulse));
@@ -36,14 +33,12 @@ export class Siren extends Enemy {
       ctx.stroke();
     }
 
-    // body
     const flicker = this.lit && Math.sin(performance.now() / 27) > 0;
     ctx.fillStyle = flicker ? '#ffffff' : Utils.hexToRgba(this.color, alpha);
     ctx.beginPath();
     ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // closed eyes and a singing mouth
     ctx.strokeStyle = '#0b1a2e';
     ctx.lineWidth = 2;
     ctx.beginPath();
